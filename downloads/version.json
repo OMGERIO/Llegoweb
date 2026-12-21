@@ -1,3 +1,17 @@
 {
-  "version": "1"
+  "version": "1.1.0",
+  "versionCode": 3,
+  "minRequiredVersion": "1.0.0",
+  "minRequiredVersionCode": 100,
+  "releaseDate": "2026-12-21",
+  "apkSize": "~1.5 MB",
+  "apkUrl": "downloads/Llego_v1.1.apk",
+  "mandatory": false,
+  "whatsNew": [
+    "Ajuste automático al horario de Cuba (UTC-4) sin desfase de 1 hora.",
+    "Mayor tolerancia ante pausas largas en los boletines de @elecholguin.",
+    "Sincronización exacta entre el cronómetro en vivo y el pronóstico semanal.",
+    "Mejoras de estabilidad y menor consumo de batería en segundo plano.",
+    "Mejoras en la predicción de los circuitos atípicos (Ct1,Ct2,Ct20...)",
+  ]
 }
