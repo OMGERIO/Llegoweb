@@ -6,8 +6,13 @@
   <meta name="theme-color" content="#000000" />
   <title>Llegó — Control de corriente y apagones para Android</title>
   <meta name="description" content="Consulta en tiempo real cuánto falta para que llegue o se vaya la corriente, revisa el pronóstico de 7 días y el monitor de Holguín. Descarga el APK directo." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='%23FFB300'/%3E%3Cpath d='M35 12L17 35h13l-2 17 19-23H34l1-17z' fill='%23000000'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="Llegó — Tu corriente en tiempo real y sin conexión" />
   <meta property="og:description" content="Cuenta regresiva eléctrica, avisos previos, widget oscuro y monitor diario de Holguín en Android." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Llegó — Tu corriente en tiempo real y sin conexión" />
+  <meta name="twitter:description" content="Cuenta regresiva eléctrica, avisos previos, widget oscuro y monitor diario de Holguín en Android." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -56,13 +61,33 @@
       <canvas class="hero-sparks" id="heroSparks" aria-hidden="true"></canvas>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Para teléfonos Android · <span data-app-version>v1</span> · Sin publicidad</p>
+          <p class="eyebrow">Para teléfonos Android · <span data-app-version>v1.1.0</span> · Sin publicidad</p>
           <h1>Tu corriente, en tiempo real y sin conexión</h1>
           <p class="hero-lead">Llegó calcula tu rotación eléctrica, muestra exactamente cuánto falta para que venga o se vaya la luz, y reúne el estado diario de Holguín en una app oscura que cuida tu batería.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-sheen" href="downloads/llego.apk" download="llego.apk" data-apk-download>Descargar APK <span data-app-version>v1</span></a>
+            <a class="btn btn-primary btn-sheen" href="downloads/llego.apk" download="llego.apk" data-apk-download>Descargar APK <span data-app-version>v1.1.0</span></a>
             <a class="btn btn-secondary" href="#funciones">Ver características</a>
           </div>
+          <div class="release-notes " data-release-card>
+  <button type="button" class="release-notes-toggle" aria-expanded="false" aria-controls="release-notes-hero" data-release-toggle>
+    <span class="release-notes-head">
+      <span class="release-notes-title">Novedades de la versión</span>
+      <span class="release-notes-meta" data-release-meta>v1.1.0 · 21 dic 2026 · ~14 MB</span>
+    </span>
+    <svg class="release-notes-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+  <div id="release-notes-hero" class="release-notes-panel" data-release-panel hidden>
+    <p class="release-notes-mandatory" data-release-mandatory hidden>Actualización recomendada para mantener tus horarios sincronizados.</p>
+    <ul class="release-notes-list" data-release-list>
+      <li>Ajuste automático al horario de Cuba (UTC-4) sin desfase de 1 hora.</li>
+      <li>Mayor tolerancia ante pausas largas en los boletines de @elecholguin.</li>
+      <li>Sincronización exacta entre el cronómetro en vivo y el pronóstico semanal.</li>
+      <li>Mejoras de estabilidad y menor consumo de batería en segundo plano.</li>
+    </ul>
+  </div>
+</div>
           <div class="hero-meta">
             <span>Funciona sin internet</span>
             <span class="dot" aria-hidden="true">·</span>
@@ -308,15 +333,15 @@
           </div>
         </div>
 
-        <div class="screen-tabs reveal">
-          <button type="button" class="screen-tab is-active" data-screen-tab="0">Hoy</button>
-          <button type="button" class="screen-tab " data-screen-tab="1">Semana</button>
-          <button type="button" class="screen-tab " data-screen-tab="2">Holguín</button>
-          <button type="button" class="screen-tab " data-screen-tab="3">Widget y avisos</button>
+        <div class="screen-tabs reveal" role="tablist" aria-label="Pantallas de la app">
+          <button type="button" role="tab" id="screen-tab-0" aria-selected="true" aria-controls="screen-panel-0" tabindex="0" class="screen-tab is-active" data-screen-tab="0">Hoy</button>
+          <button type="button" role="tab" id="screen-tab-1" aria-selected="false" aria-controls="screen-panel-1" tabindex="-1" class="screen-tab " data-screen-tab="1">Semana</button>
+          <button type="button" role="tab" id="screen-tab-2" aria-selected="false" aria-controls="screen-panel-2" tabindex="-1" class="screen-tab " data-screen-tab="2">Holguín</button>
+          <button type="button" role="tab" id="screen-tab-3" aria-selected="false" aria-controls="screen-panel-3" tabindex="-1" class="screen-tab " data-screen-tab="3">Widget y avisos</button>
         </div>
 
-        <div class="showcase-stage reveal">
-          <div class="showcase-panel is-active" data-screen-panel="0">
+        <div class="showcase-stage reveal" id="showcaseStage">
+          <div role="tabpanel" id="screen-panel-0" aria-labelledby="screen-tab-0" class="showcase-panel is-active" data-screen-panel="0">
         <div class="showcase-visual"><div class="showcase-phone-box showcase-narrow">
         <div class="showcase-box-head">
           <strong>Circuito 19 · Vista Alegre</strong>
@@ -361,7 +386,7 @@
           <p class="showcase-counter">01 / 04 · Fácil de leer de noche</p>
         </div>
       </div>
-        <div class="showcase-panel " data-screen-panel="1">
+        <div role="tabpanel" id="screen-panel-1" aria-labelledby="screen-tab-1" class="showcase-panel " data-screen-panel="1" hidden>
         <div class="showcase-visual"><div class="showcase-phone-box">
         <div class="showcase-box-head">
           <strong>Pronóstico de 7 días</strong>
@@ -441,7 +466,7 @@
           <p class="showcase-counter">02 / 04 · Fácil de leer de noche</p>
         </div>
       </div>
-        <div class="showcase-panel " data-screen-panel="2">
+        <div role="tabpanel" id="screen-panel-2" aria-labelledby="screen-tab-2" class="showcase-panel " data-screen-panel="2" hidden>
         <div class="showcase-visual"><div class="showcase-phone-box"><div class="hg-wrap">
   <div class="hg-header">
     <div>
@@ -495,7 +520,7 @@
           <p class="showcase-counter">03 / 04 · Fácil de leer de noche</p>
         </div>
       </div>
-        <div class="showcase-panel " data-screen-panel="3">
+        <div role="tabpanel" id="screen-panel-3" aria-labelledby="screen-tab-3" class="showcase-panel " data-screen-panel="3" hidden>
         <div class="showcase-visual"><div class="showcase-phone-box showcase-medium">
         <div class="showcase-box-head">
           <strong>Widget y avisos previos</strong>
@@ -598,7 +623,29 @@
               <li><span class="check-muted" aria-hidden="true">✓</span><span>Animaciones básicas y bajo consumo</span></li>
               </ul>
             </div>
-            <a class="btn btn-secondary btn-full" href="downloads/llego.apk" download="llego.apk" data-apk-download>Descargar gratis</a>
+            <div class="plan-actions">
+              <div class="release-notes is-compact" data-release-card>
+  <button type="button" class="release-notes-toggle" aria-expanded="false" aria-controls="release-notes-plans" data-release-toggle>
+    <span class="release-notes-head">
+      <span class="release-notes-title">Novedades de la versión</span>
+      <span class="release-notes-meta" data-release-meta>v1.1.0 · 21 dic 2026 · ~14 MB</span>
+    </span>
+    <svg class="release-notes-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+  <div id="release-notes-plans" class="release-notes-panel" data-release-panel hidden>
+    <p class="release-notes-mandatory" data-release-mandatory hidden>Actualización recomendada para mantener tus horarios sincronizados.</p>
+    <ul class="release-notes-list" data-release-list>
+      <li>Ajuste automático al horario de Cuba (UTC-4) sin desfase de 1 hora.</li>
+      <li>Mayor tolerancia ante pausas largas en los boletines de @elecholguin.</li>
+      <li>Sincronización exacta entre el cronómetro en vivo y el pronóstico semanal.</li>
+      <li>Mejoras de estabilidad y menor consumo de batería en segundo plano.</li>
+    </ul>
+  </div>
+</div>
+              <a class="btn btn-secondary btn-full" href="downloads/llego.apk" download="llego.apk" data-apk-download>Descargar gratis</a>
+            </div>
           </article>
 
           <article class="plan-card plan-pro reveal delay-1">
@@ -673,14 +720,14 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>Llegó · OMGTech</p>
-      <p>Hecha para Android · <span data-app-version>v1</span> · Sin anuncios</p>
+      <p>Hecha para Android · <span data-app-version>v1.1.0</span> · Sin anuncios</p>
     </div>
   </footer>
 
   <div class="apk-toast" id="apkToast" role="status" aria-live="polite" hidden>
     <div class="apk-toast-copy">
-      <strong>La descarga aún no está lista</strong>
-      <p>Sube el archivo <code>downloads/llego.apk</code> a tu repositorio (todo en minúsculas) o pídelo directo por WhatsApp.</p>
+      <strong>La descarga no está disponible temporalmente</strong>
+      <p>Puedes pedir el APK directo por WhatsApp o reintentar en unos minutos.</p>
     </div>
     <div class="apk-toast-actions">
       <a class="btn btn-primary btn-sm" href="https://wa.me/5355317073?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20app%20Lleg%C3%B3." target="_blank" rel="noreferrer">Pedir por WhatsApp</a>

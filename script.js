@@ -125,7 +125,106 @@
     });
   }
 
-  /* Verify APK presence in Netlify without blocking valid native downloads */
+  /* Collapsible release notes cards */
+  document.querySelectorAll('[data-release-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var panelId = btn.getAttribute('aria-controls');
+      var panel = panelId ? document.getElementById(panelId) : null;
+      var card = btn.closest('[data-release-card]');
+      if (!panel) return;
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      var nextOpen = !isOpen;
+      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      panel.hidden = !nextOpen;
+      if (card) card.classList.toggle('is-open', nextOpen);
+    });
+  });
+
+  /* Helpers for safe dynamic version.json rendering */
+  var RELEASE_MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  function formatReleaseDateEs(iso) {
+    if (!iso) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso).trim());
+    if (!m) return String(iso).trim();
+    var month = RELEASE_MONTHS[Number(m[2]) - 1];
+    var day = Number(m[3]);
+    if (!month || !isFinite(day)) return String(iso).trim();
+    return day + ' ' + month + ' ' + m[1];
+  }
+  function resolveSafeApkUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    var trimmed = raw.trim();
+    if (!trimmed) return null;
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return null;
+    if (trimmed.indexOf('//') === 0) return null;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return trimmed.replace(/^\/+/, '');
+  }
+  function isExternalUrl(url) {
+    return /^https?:\/\//i.test(url);
+  }
+  function checkApkAvailability(url) {
+    if (!url || isExternalUrl(url)) {
+      apkStatus = 'unknown';
+      return;
+    }
+    fetch(url, { method: 'HEAD', cache: 'no-store' })
+      .then(function (res) {
+        var ct = (res.headers.get('content-type') || '').toLowerCase();
+        apkStatus = res.ok && ct.indexOf('text/html') === -1 ? 'ready' : 'missing';
+      })
+      .catch(function () { apkStatus = 'unknown'; });
+  }
+  function applyReleaseInfo(data) {
+    if (!data || typeof data !== 'object') return;
+    var rawVersion = data.version ? String(data.version).trim() : '';
+    var versionLabel = rawVersion ? (/^v/i.test(rawVersion) ? rawVersion : 'v' + rawVersion) : '';
+    if (versionLabel) {
+      document.querySelectorAll('[data-app-version]').forEach(function (el) {
+        el.textContent = versionLabel;
+      });
+    }
+    var metaParts = [];
+    if (versionLabel) metaParts.push(versionLabel);
+    if (data.releaseDate) {
+      var dateText = formatReleaseDateEs(data.releaseDate);
+      if (dateText) metaParts.push(dateText);
+    }
+    if (data.apkSize) {
+      var sizeText = String(data.apkSize).trim();
+      if (sizeText) metaParts.push(sizeText);
+    }
+    if (metaParts.length > 0) {
+      document.querySelectorAll('[data-release-meta]').forEach(function (el) {
+        el.textContent = metaParts.join(' · ');
+      });
+    }
+    if (typeof data.mandatory === 'boolean') {
+      document.querySelectorAll('[data-release-mandatory]').forEach(function (el) {
+        el.hidden = !data.mandatory;
+        if (data.mandatory) {
+          el.textContent = 'Actualización obligatoria recomendada para seguir recibiendo cambios y sincronización.';
+        }
+      });
+    }
+    if (Array.isArray(data.whatsNew)) {
+      var cleanNotes = data.whatsNew
+        .map(function (item) { return typeof item === 'string' ? item.trim() : ''; })
+        .filter(Boolean);
+      if (cleanNotes.length > 0) {
+        document.querySelectorAll('[data-release-list]').forEach(function (list) {
+          while (list.firstChild) list.removeChild(list.firstChild);
+          cleanNotes.forEach(function (note) {
+            var li = document.createElement('li');
+            li.textContent = note;
+            list.appendChild(li);
+          });
+        });
+      }
+    }
+  }
+
+  /* Verify APK presence without blocking valid native or external downloads */
   var apkStatus = 'unknown';
   var apkToast = document.getElementById('apkToast');
   var apkToastClose = document.getElementById('apkToastClose');
@@ -139,30 +238,46 @@
   if (apkToastClose && apkToast) {
     apkToastClose.addEventListener('click', function () { apkToast.hidden = true; });
   }
-  /* Read dynamic APK version from downloads/version.json (relative path for GitHub Pages compatibility) */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeMobileNav();
+      if (apkToast && !apkToast.hidden) apkToast.hidden = true;
+    }
+  });
+
+  /* Read dynamic APK metadata from downloads/version.json (cache-busted for GitHub Pages) */
+  var activeApkUrl = 'downloads/llego.apk';
   if (typeof fetch === 'function' && location.protocol !== 'file:') {
-    fetch('downloads/version.json', { cache: 'no-store' })
+    var versionUrl = 'downloads/version.json?t=' + Math.floor(Date.now() / 60000);
+    fetch(versionUrl, { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) return null;
         return res.json();
       })
       .then(function (data) {
-        if (!data || !data.version) return;
-        var raw = String(data.version).trim();
-        if (!raw) return;
-        var formatted = /^v/i.test(raw) ? raw : 'v' + raw;
-        document.querySelectorAll('[data-app-version]').forEach(function (el) {
-          el.textContent = formatted;
-        });
+        if (data) {
+          applyReleaseInfo(data);
+          var safeUrl = resolveSafeApkUrl(data.apkUrl);
+          if (safeUrl) {
+            activeApkUrl = safeUrl;
+            var external = isExternalUrl(safeUrl);
+            document.querySelectorAll('[data-apk-download]').forEach(function (link) {
+              link.setAttribute('href', safeUrl);
+              if (external) {
+                link.removeAttribute('download');
+                link.setAttribute('rel', 'noopener noreferrer');
+              } else {
+                link.setAttribute('download', 'llego.apk');
+                link.removeAttribute('rel');
+              }
+            });
+          }
+        }
+        checkApkAvailability(activeApkUrl);
       })
-      .catch(function () {});
-
-    fetch('downloads/llego.apk', { method: 'HEAD', cache: 'no-store' })
-      .then(function (res) {
-        var ct = (res.headers.get('content-type') || '').toLowerCase();
-        apkStatus = res.ok && ct.indexOf('text/html') === -1 ? 'ready' : 'missing';
-      })
-      .catch(function () { apkStatus = 'unknown'; });
+      .catch(function () {
+        checkApkAvailability(activeApkUrl);
+      });
   }
   document.querySelectorAll('[data-apk-download]').forEach(function (link) {
     link.addEventListener('click', function (e) {
@@ -173,21 +288,56 @@
     });
   });
 
-  /* Real screens gallery carousel */
+  /* Real screens gallery carousel (keyboard + touch swipe + ARIA tabs) */
   var screenTabs = Array.prototype.slice.call(document.querySelectorAll('[data-screen-tab]'));
   var screenPanels = Array.prototype.slice.call(document.querySelectorAll('[data-screen-panel]'));
-  function setScreen(idx) {
+  function setScreen(idx, focusTab) {
     currentScreenIdx = (idx + screenPanels.length) % screenPanels.length;
-    screenTabs.forEach(function (t, i) { t.classList.toggle('is-active', i === currentScreenIdx); });
-    screenPanels.forEach(function (p, i) { p.classList.toggle('is-active', i === currentScreenIdx); });
+    screenTabs.forEach(function (t, i) {
+      var active = i === currentScreenIdx;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.setAttribute('tabindex', active ? '0' : '-1');
+      if (active && focusTab) t.focus();
+    });
+    screenPanels.forEach(function (p, i) {
+      var active = i === currentScreenIdx;
+      p.classList.toggle('is-active', active);
+      p.hidden = !active;
+    });
   }
   screenTabs.forEach(function (btn, idx) {
-    btn.addEventListener('click', function () { setScreen(idx); });
+    btn.addEventListener('click', function () { setScreen(idx, false); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); setScreen(currentScreenIdx + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setScreen(currentScreenIdx - 1, true); }
+      else if (e.key === 'Home') { e.preventDefault(); setScreen(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); setScreen(screenPanels.length - 1, true); }
+    });
   });
   var screenPrev = document.getElementById('screenPrev');
   var screenNext = document.getElementById('screenNext');
-  if (screenPrev) screenPrev.addEventListener('click', function () { setScreen(currentScreenIdx - 1); });
-  if (screenNext) screenNext.addEventListener('click', function () { setScreen(currentScreenIdx + 1); });
+  if (screenPrev) screenPrev.addEventListener('click', function () { setScreen(currentScreenIdx - 1, false); });
+  if (screenNext) screenNext.addEventListener('click', function () { setScreen(currentScreenIdx + 1, false); });
+  var showcaseStage = document.getElementById('showcaseStage');
+  if (showcaseStage) {
+    var touchStartX = 0;
+    var touchStartY = 0;
+    showcaseStage.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    showcaseStage.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
+      var dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) setScreen(currentScreenIdx + 1, false);
+        else setScreen(currentScreenIdx - 1, false);
+      }
+    }, { passive: true });
+  }
 
   /* Pro Plan 6M / 12M switcher */
   var priceValue = document.getElementById('proPriceValue');
