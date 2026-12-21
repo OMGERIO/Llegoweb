@@ -245,10 +245,18 @@
     }
   });
 
+  function extractFileName(url) {
+    if (!url) return 'llego.apk';
+    var clean = String(url).split('?')[0].split('#')[0];
+    var parts = clean.split('/');
+    var name = parts[parts.length - 1];
+    return name || 'llego.apk';
+  }
+
   /* Read dynamic APK metadata from downloads/version.json (cache-busted for GitHub Pages) */
   var activeApkUrl = 'downloads/llego.apk';
   if (typeof fetch === 'function' && location.protocol !== 'file:') {
-    var versionUrl = 'downloads/version.json?t=' + Math.floor(Date.now() / 60000);
+    var versionUrl = 'downloads/version.json?t=' + Date.now();
     fetch(versionUrl, { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) return null;
@@ -261,13 +269,17 @@
           if (safeUrl) {
             activeApkUrl = safeUrl;
             var external = isExternalUrl(safeUrl);
+            var fileName = extractFileName(safeUrl);
+            document.querySelectorAll('[data-apk-filename]').forEach(function (el) {
+              el.textContent = fileName;
+            });
             document.querySelectorAll('[data-apk-download]').forEach(function (link) {
               link.setAttribute('href', safeUrl);
               if (external) {
                 link.removeAttribute('download');
                 link.setAttribute('rel', 'noopener noreferrer');
               } else {
-                link.setAttribute('download', 'llego.apk');
+                link.setAttribute('download', fileName);
                 link.removeAttribute('rel');
               }
             });
