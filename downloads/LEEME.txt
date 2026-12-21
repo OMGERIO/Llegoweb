@@ -1,0 +1,12 @@
+Carpeta de descarga directa del APK de Llegó
+=============================================
+
+1. Compila tu APK release desde Android Studio (app-release.apk).
+2. Renombra el archivo a: llego.apk
+3. Copia ese archivo dentro de esta misma carpeta (downloads/llego.apk).
+4. Para actualizar el número de versión que muestra la web, abre
+   downloads/version.json y cambia "1" por "1.01" (o la versión nueva).
+5. Sube la carpeta LlegoWeb completa a Netlify (arrastrar y soltar o Git).
+
+La web lee downloads/version.json automáticamente sin caché, así que la nueva
+versión se refleja al instante para todos los usuarios.
