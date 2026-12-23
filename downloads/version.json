@@ -1,17 +1,19 @@
 {
-  "version": "1.1.0",
-  "versionCode": 3,
-  "minRequiredVersion": "1.0.0",
-  "minRequiredVersionCode": 1,
-  "releaseDate": "2026-12-21",
-  "apkSize": "~1.5 MB",
-  "apkUrl": "downloads/Llego_v1.1.apk",
+  "version": "1.1.1",
+  "versionCode": 4,
+  "minRequiredVersion": "1.1.0",
+  "minRequiredVersionCode": 100,
+  "releaseDate": "2026-12-22",
+  "apkSize": "~1.6 MB",
+  "apkUrl": "downloads/Llego_v1.1.1.apk",
   "mandatory": false,
   "whatsNew": [
-    "Ajuste automático al horario de Cuba (UTC-4) sin desfase de 1 hora.",
-    "Mayor tolerancia ante pausas largas en los boletines de @elecholguin.",
-    "Sincronización exacta entre el cronómetro en vivo y el pronóstico semanal.",
-    "Mejoras de estabilidad y menor consumo de batería en segundo plano.",
-    "Mejoras en la predicción de los circuitos atípicos (Ct1,Ct2,Ct20...)"
-  ]
+  "Interfaz más limpia: se eliminó la sección de historial y desvíos reales.",
+  "Se quitaron datos técnicos innecesarios de rotación (como contadores de ciclos y etiquetas internas) en Hoy, Holguín, Pronóstico, Ajustes y el widget.",
+  "Lectura más clara de cada circuito mostrando directo su estado y la próxima hora estimada.",
+  "Mejor reconocimiento de los circuitos de Antilla (incluyendo Deleyte, Los Negritos, Poblado Antilla I/II y Cortadera) evitando falsos estados con servicio.",
+  "Corregido el reloj en apagones o turnos que superan el ciclo completo (ahora muestra cambio vencido y tiempo real transcurrido en lugar de reiniciar la cuenta regresiva).",
+  "Corregido el falso aviso de cambio vencido cuando la luz regresa o se corta antes de lo previsto.",
+  "Mayor precisión en circuitos con horarios variables (como Banes 5, Banes 4, Ocujal y otros), evitando estimaciones adelantadas o atrasadas por valores extremos."
+]
 }
