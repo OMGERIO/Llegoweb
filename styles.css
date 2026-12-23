@@ -434,6 +434,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 }
 .contact-tile strong { display: block; font-size: 14px; margin-bottom: 3px; }
 .contact-tile span.mono { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.services-card {
+  margin-top: 18px; border-radius: 22px; border: 1px solid var(--border);
+  background: var(--surface-1); padding: 22px; display: grid; gap: 18px;
+}
+.services-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.services-head h3 { margin-top: 6px; font-size: clamp(20px, 4vw, 26px); line-height: 1.2; }
+.services-tagline { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted); max-width: 58ch; }
+.services-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.service-item {
+  display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45;
+  color: var(--text); border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-2); padding: 12px 14px;
+}
+.services-footer { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.service-note::before { content: "•"; color: var(--amber); margin-right: 7px; font-weight: 700; }
 .site-footer { border-top: 1px solid rgba(255,255,255,0.1); background: #050608; padding: 26px 0 calc(26px + env(safe-area-inset-bottom, 0px)); }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; font-size: 13px; color: var(--dim); }
 
@@ -471,7 +486,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   .cap-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .contact-links { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .contact-tile-wide { grid-column: span 2; }
-  .bento-card, .plan-card, .contact-card { border-radius: 26px; padding: 26px; }
+  .services-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .bento-card, .plan-card, .contact-card, .services-card { border-radius: 26px; padding: 26px; }
   .showcase-stage { border-radius: 26px; padding: 24px; }
   .showcase-phone-box { border-radius: 24px; padding: 18px; }
 }
@@ -490,6 +506,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   .cap-grid { grid-template-columns: repeat(4, 1fr); }
   .showcase-panel.is-active { grid-template-columns: 1.35fr 1fr; }
   .contact-card { grid-template-columns: 1fr 1fr; padding: 44px; }
+  .services-card { padding: 36px 44px; }
+  .services-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1 !important; transform: none !important; }
