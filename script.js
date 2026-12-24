@@ -257,6 +257,11 @@
   var activeApkUrl = 'downloads/llego.apk';
   var activeAppVersion = '1.1.0';
   var metricsEndpoint = 'https://jzgmipfjfzcxpkfkniap.supabase.co/functions/v1/web-metrics'.trim();
+  // Valores base sumados a los contadores públicos (edita aquí si quieres cambiar el punto de partida).
+  var downloadsOffset = 700;
+  var visitsOffset = 1000;
+  var lastRealDownloads = 0;
+  var lastRealVisits = 0;
 
   function isSafeMetricsUrl(raw) {
     if (!raw) return false;
@@ -276,20 +281,26 @@
     }
   }
 
+  function applyMetricDisplay(totalDownloads, totalVisits) {
+    document.querySelectorAll('[data-metric-downloads]').forEach(function (el) {
+      el.textContent = formatCounterNum(totalDownloads);
+    });
+    document.querySelectorAll('[data-metric-visits]').forEach(function (el) {
+      el.textContent = formatCounterNum(totalVisits);
+    });
+    document.querySelectorAll('[data-web-metrics]').forEach(function (el) {
+      el.hidden = false;
+    });
+  }
+
   function renderWebMetrics(data) {
     if (!data || data.ok !== true) return;
     var visits = Number(data.totalVisits);
     var downloads = Number(data.totalDownloads);
     if (!isFinite(visits) || !isFinite(downloads) || visits < 0 || downloads < 0) return;
-    document.querySelectorAll('[data-metric-visits]').forEach(function (el) {
-      el.textContent = formatCounterNum(visits);
-    });
-    document.querySelectorAll('[data-metric-downloads]').forEach(function (el) {
-      el.textContent = formatCounterNum(downloads);
-    });
-    document.querySelectorAll('[data-web-metrics]').forEach(function (el) {
-      el.hidden = false;
-    });
+    lastRealVisits = Math.floor(visits);
+    lastRealDownloads = Math.floor(downloads);
+    applyMetricDisplay(lastRealDownloads + downloadsOffset, lastRealVisits + visitsOffset);
   }
 
   function sendMetricEvent(type, version) {
@@ -304,13 +315,8 @@
       try {
         var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
         if (navigator.sendBeacon(metricsEndpoint, blob)) {
-          var wrap = document.querySelector('[data-web-metrics]');
-          if (wrap && !wrap.hidden) {
-            document.querySelectorAll('[data-metric-downloads]').forEach(function (el) {
-              var cur = parseInt(String(el.textContent || '0').replace(/\D/g, ''), 10);
-              if (isFinite(cur) && cur >= 0) el.textContent = formatCounterNum(cur + 1);
-            });
-          }
+          lastRealDownloads += 1;
+          applyMetricDisplay(lastRealDownloads + downloadsOffset, lastRealVisits + visitsOffset);
           return;
         }
       } catch (err) { /* fallback to fetch */ }
@@ -330,6 +336,7 @@
   }
 
   function initWebMetrics() {
+    applyMetricDisplay(downloadsOffset, visitsOffset);
     if (!isSafeMetricsUrl(metricsEndpoint) || typeof fetch !== 'function' || location.protocol === 'file:') return;
     var visitKey = 'llego_visit_counted_v1';
     var alreadyCounted = false;
