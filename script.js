@@ -255,6 +255,100 @@
 
   /* Read dynamic APK metadata from downloads/version.json (cache-busted for GitHub Pages) */
   var activeApkUrl = 'downloads/llego.apk';
+  var activeAppVersion = '1.1.0';
+  var metricsEndpoint = 'https://jzgmipfjfzcxpkfkniap.supabase.co/functions/v1/web-metrics'.trim();
+
+  function isSafeMetricsUrl(raw) {
+    if (!raw) return false;
+    if (/^https:\/\//i.test(raw)) return true;
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(raw)) return true;
+    return false;
+  }
+
+  function formatCounterNum(n) {
+    var val = Number(n);
+    if (!isFinite(val) || val < 0) return '0';
+    val = Math.floor(val);
+    try {
+      return val.toLocaleString('es-ES');
+    } catch (e) {
+      return String(val);
+    }
+  }
+
+  function renderWebMetrics(data) {
+    if (!data || data.ok !== true) return;
+    var visits = Number(data.totalVisits);
+    var downloads = Number(data.totalDownloads);
+    if (!isFinite(visits) || !isFinite(downloads) || visits < 0 || downloads < 0) return;
+    document.querySelectorAll('[data-metric-visits]').forEach(function (el) {
+      el.textContent = formatCounterNum(visits);
+    });
+    document.querySelectorAll('[data-metric-downloads]').forEach(function (el) {
+      el.textContent = formatCounterNum(downloads);
+    });
+    document.querySelectorAll('[data-web-metrics]').forEach(function (el) {
+      el.hidden = false;
+    });
+  }
+
+  function sendMetricEvent(type, version) {
+    if (!isSafeMetricsUrl(metricsEndpoint) || location.protocol === 'file:') return;
+    if (navigator && navigator.webdriver) return;
+    var payload = { type: type };
+    if (type === 'download' && version) {
+      payload.version = String(version).replace(/^v/i, '').trim();
+    }
+    var body = JSON.stringify(payload);
+    if (type === 'download' && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      try {
+        var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
+        if (navigator.sendBeacon(metricsEndpoint, blob)) {
+          var wrap = document.querySelector('[data-web-metrics]');
+          if (wrap && !wrap.hidden) {
+            document.querySelectorAll('[data-metric-downloads]').forEach(function (el) {
+              var cur = parseInt(String(el.textContent || '0').replace(/\D/g, ''), 10);
+              if (isFinite(cur) && cur >= 0) el.textContent = formatCounterNum(cur + 1);
+            });
+          }
+          return;
+        }
+      } catch (err) { /* fallback to fetch */ }
+    }
+    if (typeof fetch === 'function') {
+      fetch(metricsEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body,
+        keepalive: true,
+        cache: 'no-store'
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) { if (data) renderWebMetrics(data); })
+        .catch(function () {});
+    }
+  }
+
+  function initWebMetrics() {
+    if (!isSafeMetricsUrl(metricsEndpoint) || typeof fetch !== 'function' || location.protocol === 'file:') return;
+    var visitKey = 'llego_visit_counted_v1';
+    var alreadyCounted = false;
+    try {
+      alreadyCounted = sessionStorage.getItem(visitKey) === '1';
+    } catch (e) {
+      alreadyCounted = false;
+    }
+    if (!alreadyCounted && !(navigator && navigator.webdriver)) {
+      try { sessionStorage.setItem(visitKey, '1'); } catch (e) {}
+      sendMetricEvent('visit');
+    } else {
+      fetch(metricsEndpoint, { method: 'GET', cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) { if (data) renderWebMetrics(data); })
+        .catch(function () {});
+    }
+  }
+
   if (typeof fetch === 'function' && location.protocol !== 'file:') {
     var versionUrl = 'downloads/version.json?t=' + Date.now();
     fetch(versionUrl, { cache: 'no-store' })
@@ -264,6 +358,9 @@
       })
       .then(function (data) {
         if (data) {
+          if (typeof data.version === 'string' && data.version.trim()) {
+            activeAppVersion = data.version.trim();
+          }
           applyReleaseInfo(data);
           var safeUrl = resolveSafeApkUrl(data.apkUrl);
           if (safeUrl) {
@@ -291,12 +388,15 @@
         checkApkAvailability(activeApkUrl);
       });
   }
+  initWebMetrics();
   document.querySelectorAll('[data-apk-download]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       if (apkStatus === 'missing') {
         e.preventDefault();
         showApkToast();
+        return;
       }
+      sendMetricEvent('download', activeAppVersion);
     });
   });
 

@@ -144,6 +144,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
   display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted);
 }
 .hero-meta .dot { color: rgba(255,255,255,0.28); }
+.hero-metrics {
+  margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--muted);
+}
+.hero-metrics[hidden] { display: none; }
+.hero-metric-item strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero-metrics .dot { color: rgba(255,255,255,0.28); }
 
 /* Collapsible release notes card */
 .release-notes {
