@@ -257,11 +257,10 @@
   var activeApkUrl = 'downloads/llego.apk';
   var activeAppVersion = '1.1.0';
   var metricsEndpoint = 'https://jzgmipfjfzcxpkfkniap.supabase.co/functions/v1/web-metrics'.trim();
-  // Valores base sumados a los contadores públicos (edita aquí si quieres cambiar el punto de partida).
-  var downloadsOffset = 700;
-  var visitsOffset = 1000;
-  var lastRealDownloads = 0;
-  var lastRealVisits = 0;
+  // Los valores base (+700 / +1000) viven en el backend (web_metrics_config en Supabase).
+  // Estos números iniciales solo se muestran mientras responde web-metrics.
+  var lastKnownDownloads = 700;
+  var lastKnownVisits = 1000;
 
   function isSafeMetricsUrl(raw) {
     if (!raw) return false;
@@ -298,9 +297,9 @@
     var visits = Number(data.totalVisits);
     var downloads = Number(data.totalDownloads);
     if (!isFinite(visits) || !isFinite(downloads) || visits < 0 || downloads < 0) return;
-    lastRealVisits = Math.floor(visits);
-    lastRealDownloads = Math.floor(downloads);
-    applyMetricDisplay(lastRealDownloads + downloadsOffset, lastRealVisits + visitsOffset);
+    lastKnownVisits = Math.floor(visits);
+    lastKnownDownloads = Math.floor(downloads);
+    applyMetricDisplay(lastKnownDownloads, lastKnownVisits);
   }
 
   function sendMetricEvent(type, version) {
@@ -315,8 +314,8 @@
       try {
         var blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
         if (navigator.sendBeacon(metricsEndpoint, blob)) {
-          lastRealDownloads += 1;
-          applyMetricDisplay(lastRealDownloads + downloadsOffset, lastRealVisits + visitsOffset);
+          lastKnownDownloads += 1;
+          applyMetricDisplay(lastKnownDownloads, lastKnownVisits);
           return;
         }
       } catch (err) { /* fallback to fetch */ }
@@ -336,7 +335,7 @@
   }
 
   function initWebMetrics() {
-    applyMetricDisplay(downloadsOffset, visitsOffset);
+    applyMetricDisplay(lastKnownDownloads, lastKnownVisits);
     if (!isSafeMetricsUrl(metricsEndpoint) || typeof fetch !== 'function' || location.protocol === 'file:') return;
     var visitKey = 'llego_visit_counted_v1';
     var alreadyCounted = false;
