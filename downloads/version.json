@@ -1,17 +1,15 @@
 {
-  "version": "1.1.4",
-  "versionCode": 7,
-  "minRequiredVersion": "1.1.1",
+  "version": "1.1.5",
+  "versionCode": 8,
+  "minRequiredVersion": "1.1.4",
   "minRequiredVersionCode": 100,
-  "releaseDate": "2026-12-27",
+  "releaseDate": "2026-12-29",
   "apkSize": "~1.8 MB",
-  "apkUrl": "downloads/Llego_v1.1.4.apk",
+  "apkUrl": "downloads/Llego_v1.1.5.apk",
   "mandatory": false,
  "whatsNew": [
-  "Modo Always-On Display (AMOLED) desde el reloj en Hoy o Configuración: reloj horizontal en negro puro con estado, próximo cambio, hora, fecha, batería y cambio entre Por rotación / Por cola.",
-  "Widgets configurables y múltiples con guía en 3 pasos: elige el circuito y el modo (Automático, Por rotación o Por cola) con vista previa y estados en vivo.",
-  "Sin conexión conserva tus últimos datos y mantiene visibles y tocables las tarjetas Por rotación y Por cola (ahora también en Semana cuando tienes corriente).",
-  "Pausa inmediata por aviso oficial: cuando Telegram publica un parte por avería, emergencia o tarjeta con foto de tu circuito, el aviso, el reloj y el widget se pausan juntos hasta el próximo parte horario.",
-  "Aviso discreto en Hoy y Holguín tras 1 h sin partes nuevos, etiqueta corta (· últ. parte 6:48p) y ajuste automático −1 h para UTC-5."
+  "Interfaz más limpia en toda la app con avisos desplegables al toque y etiquetas de una línea en Ajustes.",
+  "Mejor funcionamiento sin conexión: indicador real de red, fecha en reportes de otro día, aviso de antigüedad en SEN y reconexión automática.",
+  "Mayor precisión en @elecholguin: detección de 0 MW déficit, averías (conductor en el suelo, sobrecarga, disparado), ETAs vencidas y salto automático de cola a rotación."
 ]
 }
